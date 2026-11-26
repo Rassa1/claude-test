@@ -1,0 +1,13 @@
+{
+  "name": "grocery-price-compare",
+  "version": "1.0.0",
+  "description": "Collects grocery prices from many stores into one site and picks the single cheapest store for your list.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "collect": "node collect.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

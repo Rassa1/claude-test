@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery Price Compare</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Grocery Price Compare</h1>
+  <p id="status" class="muted">Loading prices…</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="shop">Best store</button>
+  <button role="tab" aria-selected="false" data-tab="prices">All prices</button>
+</nav>
+
+<main>
+  <section id="shop">
+    <h2>What do you need?</h2>
+    <div id="items" class="items"></div>
+
+    <div class="near">
+      <label><input type="checkbox" id="useNear"> Only stores near me</label>
+      <label>within <input type="number" id="radius" value="15" min="1" max="500"> km</label>
+    </div>
+
+    <button id="go" class="primary" disabled>Find best store</button>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <section id="prices" hidden>
+    <label>Item <select id="priceItem"></select></label>
+    <div id="priceTable"></div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "port": 3100,
+  "refreshHours": 12,
+  "collectors": {
+    "demo": { "enabled": true },
+    "csv": { "enabled": true, "file": "data/manual.csv" },
+    "openprices": { "enabled": false, "currency": "USD", "country": "", "near": null, "radiusKm": 0, "maxAgeDays": 120, "maxPages": 3 },
+    "kroger": { "enabled": false, "zip": "", "radiusMiles": 10, "maxStores": 5 }
+  }
+}
