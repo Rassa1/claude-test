@@ -1,0 +1,3 @@
+# Add any store's prices here (flyers, receipts, websites). Lines starting with # are ignored.
+# item must be one of: tomatoes onions potatoes bananas apples carrots lettuce garlic milk eggs bread rice chicken_breast ground_beef butter cheddar
+store,address,lat,lon,item,product,price,size,date,url
