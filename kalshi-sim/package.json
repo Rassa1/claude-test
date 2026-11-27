@@ -1,0 +1,16 @@
+{
+  "name": "kalshi-sim",
+  "version": "1.0.0",
+  "description": "Paper trader and backtester for Kalshi's 15-minute BTC up/down markets. Simulated only: places no real orders.",
+  "private": true,
+  "scripts": {
+    "fetch": "NODE_USE_ENV_PROXY=1 node --no-warnings fetch-history.js --days 30",
+    "backtest": "node backtest.js",
+    "optimize": "node optimize.js",
+    "paper": "NODE_USE_ENV_PROXY=1 node --no-warnings paper.js",
+    "report": "node paper.js --report",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
