@@ -253,3 +253,13 @@ label.chk { flex-direction: row; align-items: center; gap: 6px; align-self: end;
 .tp-card:hover, .tp-card:focus-visible { border-color: var(--accent); }
 .tp-name { font-weight: 600; }
 .tp-blurb { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+/* ---- skin slider ---- */
+.skinswitch { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.skinswitch + .guidewrap { margin-left: 0; }
+.skinswitch button { background: none; border: 0; color: var(--muted); padding: 2px 0; font-size: 12px; }
+.skinswitch button.on { color: var(--text); font-weight: 600; }
+.skinswitch input[type=range] { width: 40px; margin: 0; cursor: pointer; }
+html[data-skin="classic"] .skinswitch button { background: none; border: 0; color: #c0c0c0; }
+html[data-skin="classic"] .skinswitch button.on { color: #ffff00; font-weight: bold; }
+@media (max-width: 700px) { .skinswitch button { display: none; } }

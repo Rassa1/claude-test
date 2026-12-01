@@ -27,6 +27,9 @@ python3 -m http.server 8000
 
 Animations: solid, off, sequential sweep, blink/hazard, brake flash, scanner, breathe, chase, color wave, rainbow, sparkle, scrolling text (one line across both lights or the same on each, 3×5 or 5×7 font), and custom formulas (`js/custom.js`).
 
+## Looks
+The **Vibe coded ↔ Classic** slider in the top bar switches between the default dark look and a 90s / old-internet skin (`css/classic.css`). Only the visuals change.
+
 ## Guides
 A short intro tour plays on the first visit (skippable). **? Guide** in the top bar opens a detailed guide for the current page, or replays the intro.
 

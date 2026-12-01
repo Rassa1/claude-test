@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Taillight Studio</title>
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/classic.css" />
 </head>
 <body>
+  <script>try { if (localStorage.getItem("taillight-skin") === "classic") document.documentElement.dataset.skin = "classic"; } catch (e) {}</script>
   <header class="top">
     <div class="brand"><span class="logo"></span>Taillight Studio</div>
     <nav class="tabs">
@@ -14,6 +16,11 @@
       <button data-tab="animate"><b>2</b> Inputs &amp; effects</button>
       <button data-tab="code"><b>3</b> ESP32 code</button>
     </nav>
+    <div class="skinswitch" title="Change how the app looks (nothing else changes)">
+      <button type="button" data-skin="vibe">Vibe coded</button>
+      <input type="range" id="skin" min="0" max="1" step="1" value="0" aria-label="Look: vibe coded or classic">
+      <button type="button" data-skin="classic">Classic</button>
+    </div>
     <div class="guidewrap">
       <button id="guideBtn" class="ghost sm guidebtn" aria-haspopup="true" aria-expanded="false" title="Guides">? Guide</button>
       <div id="guideMenu" class="guidemenu" hidden>

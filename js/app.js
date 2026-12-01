@@ -1035,6 +1035,19 @@ $('#pmFile').onchange = async (e) => {
   }
 };
 renderProjectChip();
+
+// ---------------------------------------------------------------- look: vibe coded / classic
+function setSkin(skin) {
+  if (skin === 'classic') document.documentElement.dataset.skin = 'classic';
+  else delete document.documentElement.dataset.skin;
+  $('#skin').value = skin === 'classic' ? 1 : 0;
+  document.querySelectorAll('.skinswitch button').forEach((b) => b.classList.toggle('on', b.dataset.skin === (skin === 'classic' ? 'classic' : 'vibe')));
+  try { localStorage.setItem('taillight-skin', skin); } catch {}
+  renderBuild();
+}
+$('#skin').oninput = (e) => setSkin(+e.target.value ? 'classic' : 'vibe');
+document.querySelectorAll('.skinswitch button').forEach((b) => (b.onclick = () => setSkin(b.dataset.skin)));
+setSkin(document.documentElement.dataset.skin === 'classic' ? 'classic' : 'vibe');
 $('#tab-build .stage-hint').textContent = words().stageHint;
 $('#legalWarn').hidden = !words().vehicle;
 if (!words().vehicle) {    // general projects: "copies" instead of left/right taillights

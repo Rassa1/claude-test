@@ -1,0 +1,125 @@
+/* "Classic" skin: old-internet / 90s desktop look. Only visuals change.
+   Active when <html data-skin="classic">. */
+
+html[data-skin="classic"] {
+  --bg: #008080;
+  --panel: #c0c0c0;
+  --panel2: #ffffff;
+  --line: #000000;
+  --text: #000000;
+  --muted: #404040;
+  --accent: #000080;
+  --accent2: #ff0000;
+  --radius: 0;
+  --hi: #ffffff;
+  --sh: #808080;
+  color-scheme: light;
+}
+
+/* square everything, no glows, no smooth animations (the guide spotlight keeps its shadow) */
+html[data-skin="classic"] *:not(.tour-spot) { border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; transition: none !important; }
+
+html[data-skin="classic"] body {
+  background: #008080;
+  color: #000;
+  font: 12px/1.35 Tahoma, "MS Sans Serif", Verdana, Geneva, sans-serif;
+}
+html[data-skin="classic"] h2 { font: bold 18px "Times New Roman", Times, serif; color: #000080; text-decoration: underline; }
+html[data-skin="classic"] h3 { font: bold 11px Tahoma, Verdana, sans-serif; color: #000; letter-spacing: 1px; border-bottom: 2px groove #fff; padding-bottom: 2px; }
+html[data-skin="classic"] .muted, html[data-skin="classic"] label { color: #000; }
+html[data-skin="classic"] .mono, html[data-skin="classic"] code { font-family: "Courier New", Courier, monospace; }
+
+/* raised (outset) and sunken (inset) bevels */
+html[data-skin="classic"] :is(button, .primary, .ghost, .icon, .chips button, .pbtn, .tp-card, .seg-ctl button, .tabs button, .rowchips button, .cond, .projchip, .guidebtn, .guidemenu button) {
+  background: #c0c0c0; color: #000; border: 2px solid; border-color: #fff #000 #000 #fff; font-family: Tahoma, "MS Sans Serif", sans-serif; font-weight: normal;
+}
+html[data-skin="classic"] :is(button, .primary, .ghost, .icon, .pbtn, .cond, .tp-card):active { border-color: #000 #fff #fff #000; }
+html[data-skin="classic"] :is(button, .pbtn):focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+html[data-skin="classic"] .primary { font-weight: bold; background: #c0c0c0; color: #000; }
+html[data-skin="classic"] .ghost.danger:hover { color: #ff0000; border-color: #fff #000 #000 #fff; }
+html[data-skin="classic"] button:disabled { color: #808080; text-shadow: 1px 1px #fff !important; }
+
+html[data-skin="classic"] :is(input[type=number], input[type=text], select, textarea) {
+  background: #fff; color: #000; border: 2px solid; border-color: #808080 #fff #fff #808080; font: 12px Tahoma, "MS Sans Serif", sans-serif;
+}
+html[data-skin="classic"] textarea { font-family: "Courier New", Courier, monospace; }
+html[data-skin="classic"] :is(input, select, textarea):focus { border-color: #808080 #fff #fff #808080; outline: 1px dotted #000; }
+html[data-skin="classic"] input[type=range] { accent-color: #000080; }
+html[data-skin="classic"] input[type=color] { border: 2px solid; border-color: #808080 #fff #fff #808080; }
+
+/* title bar */
+html[data-skin="classic"] .top { background: #000080; border-bottom: 2px solid #000; color: #fff; }
+html[data-skin="classic"] .brand { color: #fff; font: bold 16px "Times New Roman", Times, serif; font-style: italic; }
+html[data-skin="classic"] .logo { background: #ff0000; border: 1px solid #fff; }
+html[data-skin="classic"] .tabs button b { background: #000080; color: #fff; }
+html[data-skin="classic"] .tabs button.active { background: #fff; border-color: #000 #fff #fff #000; font-weight: bold; }
+html[data-skin="classic"] .tabs button.active b { background: #ff0000; color: #fff; }
+html[data-skin="classic"] #projName { color: #000; }
+html[data-skin="classic"] .projchip .muted { color: #000; }
+
+/* panels & stage */
+html[data-skin="classic"] .panel { background: #c0c0c0; border-left: 3px solid; border-color: #fff; }
+html[data-skin="classic"] .stage { background: #000; border: 3px solid; border-color: #808080 #fff #fff #808080; }
+html[data-skin="classic"] .stage-hint, html[data-skin="classic"] .stage-stats { color: #00ff00; font-family: "Courier New", monospace; }
+html[data-skin="classic"] :is(.transport, .btnbar, .bar-hint, .stage-top) { background: #c0c0c0; color: #000; border-color: #000; }
+html[data-skin="classic"] .simclock { color: #000; font-family: "Courier New", monospace; font-weight: bold; }
+
+/* cards and lists */
+html[data-skin="classic"] :is(.step, .incard, .outcard, .bitem, .pm-row, .rowitem, .modal-card, .tour-card, .guidemenu) {
+  background: #c0c0c0; color: #000; border: 2px solid; border-color: #fff #000 #000 #fff;
+}
+html[data-skin="classic"] .outcard { border-left: 6px solid var(--oc); }
+html[data-skin="classic"] :is(.bitem.sel, .pm-row.cur, .rowitem.sel) { background: #000080; color: #fff; }
+html[data-skin="classic"] :is(.bitem.sel, .pm-row.cur) :is(.meta, .pm-meta, .muted) { color: #fff; }
+html[data-skin="classic"] .bitem.sel button { color: #fff; }
+html[data-skin="classic"] .bitem.sel button { background: transparent; border-color: transparent; }
+html[data-skin="classic"] .rowitem.sel span { color: #fff; }
+html[data-skin="classic"] .step.active { background: #ffffcc; border: 2px dashed #ff0000; }
+html[data-skin="classic"] :is(.meta, .pm-meta, .step-desc, .tp-blurb, .small, .small-p, .condlabel) { color: #000; }
+html[data-skin="classic"] .step-head .num { background: #000080; color: #fff; }
+html[data-skin="classic"] .bitem .live { background: #00ff00; border: 1px solid #000; }
+
+/* harsh highlight colours */
+html[data-skin="classic"] .cond.on, html[data-skin="classic"] .rowchips button.on { background: #00ff00; color: #000; font-weight: bold; border-color: #000 #fff #fff #000; }
+html[data-skin="classic"] .cond.off { background: #ff0000; color: #fff; font-weight: bold; border-color: #000 #fff #fff #000; }
+html[data-skin="classic"] .cond { border-style: solid; }
+html[data-skin="classic"] .pbtn.on { background: #ffff00; border-color: #000 #fff #fff #000; font-weight: bold; }
+html[data-skin="classic"] .pbtn.on .dot { background: #ff0000; }
+html[data-skin="classic"] .pbtn small, html[data-skin="classic"] .pbtn .key { color: #000; }
+html[data-skin="classic"] .seg-ctl { background: #c0c0c0; border: 0; padding: 0; gap: 0; }
+html[data-skin="classic"] .seg-ctl button.on { background: #fff; border-color: #000 #fff #fff #000; font-weight: bold; }
+
+html[data-skin="classic"] :is(.warn, .pinwarn div) { background: #ffff00; color: #000; border: 2px solid #ff0000; font-weight: bold; }
+html[data-skin="classic"] .err, html[data-skin="classic"] .outcard-head .meta.bad { color: #ff0000; font-weight: bold; }
+html[data-skin="classic"] .ai-status.ai { color: #008000; font-weight: bold; }
+html[data-skin="classic"] .ai-status.warn { color: #ff0000; font-weight: bold; }
+html[data-skin="classic"] :is(.badge, .pstatus, .pw) { background: #fff; color: #000; border: 1px solid #000; font-family: "Courier New", monospace; font-weight: bold; }
+html[data-skin="classic"] :is(.badge.ai-on, .pstatus.official, .pw.awake, .pw.on) { background: #00ff00; color: #000; }
+html[data-skin="classic"] :is(.pstatus.test, .pw.boot) { background: #ffff00; color: #000; }
+html[data-skin="classic"] .pw.sleep { background: #000080; color: #fff; }
+
+/* code view: plain old editor */
+html[data-skin="classic"] .codewrap { background: #c0c0c0; }
+html[data-skin="classic"] .code-bar { background: #c0c0c0; border-color: #000; }
+html[data-skin="classic"] .code-bar .mono { color: #000; }
+html[data-skin="classic"] .code { background: #fff; color: #000; font-family: "Courier New", Courier, monospace; border: 2px solid; border-color: #808080 #fff #fff #808080; margin: 4px; }
+html[data-skin="classic"] .code .c { color: #008000; } html[data-skin="classic"] .code .k { color: #0000ff; font-weight: bold; }
+html[data-skin="classic"] .code .n { color: #800000; } html[data-skin="classic"] .code .p { color: #800080; }
+html[data-skin="classic"] .pintable .p, html[data-skin="classic"] .pintable .w { color: #000; }
+html[data-skin="classic"] .steps-help, html[data-skin="classic"] .steps-help b { color: #000; }
+
+/* dialogs & guides */
+html[data-skin="classic"] .modal { background: rgba(0, 128, 128, .7); }
+html[data-skin="classic"] .modal-head, html[data-skin="classic"] #tpTitle { background: #000080; color: #fff; margin: -18px -20px 12px; padding: 4px 8px; text-decoration: none; font-size: 14px; }
+html[data-skin="classic"] .modal-head h2 { color: #fff; text-decoration: none; font-size: 14px; margin: 0; }
+html[data-skin="classic"] .tp-card:hover, html[data-skin="classic"] .tp-card:focus-visible { background: #000080; color: #fff; }
+html[data-skin="classic"] .tp-card:hover .tp-blurb { color: #fff; }
+html[data-skin="classic"] .tour-card { background: #ffffe1; border: 1px solid #000; }
+html[data-skin="classic"] :is(.tour-title, .tour-body, .tour-body b, .tour-count) { color: #000; }
+html[data-skin="classic"] .tour-spot { outline: 3px dashed #ff0000; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); }
+html[data-skin="classic"] .toast { background: #ffffe1; color: #000; border: 1px solid #000; }
+
+/* the skin slider itself */
+html[data-skin="classic"] .top .skinswitch button { background: none; border: 0; color: #c0c0c0; padding: 2px 0; }
+html[data-skin="classic"] .top .skinswitch button.on { color: #ffff00; font-weight: bold; }
+html[data-skin="classic"] .top .skinswitch input[type=range] { accent-color: #c0c0c0; }
