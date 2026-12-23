@@ -20,7 +20,7 @@ h2,h3,p{margin:0}
 .leaflet-control-attribution a{color:inherit!important}
 .leaflet-bottom{bottom:calc(var(--sheet) + 2px)}
 body.acting .leaflet-bottom{bottom:0}
-#offline{position:fixed;top:calc(76px + env(safe-area-inset-top));left:12px;right:72px;max-width:340px;background:var(--bg);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);z-index:900;font-size:15px}
+#offline{pointer-events:none;position:fixed;top:calc(76px + env(safe-area-inset-top));left:12px;right:72px;max-width:340px;background:var(--bg);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);z-index:900;font-size:15px}
 #offline b,#offline span{display:block}
 #top{position:fixed;z-index:1100;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;max-width:430px}
 #find{display:flex;align-items:center;background:var(--bg);border-radius:18px;box-shadow:var(--shadow);padding:6px}
@@ -126,3 +126,4 @@ dialog::backdrop{background:#10101a99}
  #offline{left:436px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:3s!important}}
+.wideb{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:8px}

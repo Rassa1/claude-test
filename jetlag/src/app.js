@@ -10,11 +10,12 @@ const ibtn=(i,label,f)=>{const b=el('button',{type:'button',onclick:f,title:labe
 const P=(t,c='')=>el('p',{textContent:t,className:c});
 document.querySelectorAll('[data-i]').forEach(e=>e.prepend(icon(e.dataset.i)));
 $('#mark').append(svg('0 0 48 48',ART.logo,''));
+let tap={t:0},swap=0;const hush=()=>swap=performance.now();addEventListener('click',e=>{const again=e.detail>0&&e.timeStamp-tap.t<400&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<30&&swap>=tap.t;tap={t:e.timeStamp,x:e.clientX,y:e.clientY};if(again){e.stopPropagation();e.preventDefault()}},true);
 let tt;function toast(m,label,f){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,Math.max(3200,m.length*70))}
 function modal(...k){const d=$('#dlg');d.className='';d.replaceChildren(...k);if(!d.open)d.showModal();return d}
 $('#dlg').onclick=e=>{if(e.target===$('#dlg'))$('#dlg').close()};
 function ask(title,text,yes,input){return new Promise(res=>{let v=null;const d=$('#dlg');
-  const i=input&&el('input',{type:input.type||'text',inputMode:input.mode||'text',placeholder:input.hint||''});if(i)i.setAttribute('aria-label',title);
+  const i=input&&el('input',{type:input.type||'text',inputMode:input.mode||'text',step:'any',placeholder:input.hint||''});if(i)i.setAttribute('aria-label',title);
   const f=el('form',{className:'box',onsubmit:e=>{e.preventDefault();v=i?i.value.trim():true;d.close()}},el('h2',{textContent:title}),text?P(text,'mut'):null,i,el('div',{className:'row'},btn('Cancel',()=>d.close()),el('button',{className:'pri',textContent:yes})));
   d.onclose=()=>{d.onclose=null;res(v)};modal(f);if(i)i.focus()})}
 
@@ -30,7 +31,7 @@ const best=(p,vs)=>{let m=-2;for(let i=0;i<vs.length;i++){const v=vs[i],d=p[0]*v
 const nearest=(p,vs)=>{let m=-2,k=-1;vs.forEach((v,i)=>{const d=dot(p,v);if(d>m){m=d;k=i}});return k};
 function segs(lines){const o=[];for(const pts of lines){const v=pts.map(vec);for(let i=1;i<v.length;i++){const a=v[i-1],b=v[i],n=cross(a,b),l=Math.hypot(...n);if(l<1e-12)continue;const u=n.map(x=>x/l);o.push([a,b,u,cross(u,a),cross(b,u)])}}return o}
 function bestSeg(p,ss){let m=-2;for(const[a,b,u,x,y]of ss){let d;if(dot(p,x)>=0&&dot(p,y)>=0){const s=dot(p,u);d=Math.sqrt(1-s*s)}else d=Math.max(dot(p,a),dot(p,b));if(d>m)m=d}return m}
-function inside(la,ln,rings){let r=false;for(const pts of rings)for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[a,b]=pts[i],[c,d]=pts[j];if((a>la)!==(c>la)&&ln<(d-b)*(la-a)/(c-a)+b)r=!r}return r}
+function inside(la,ln,rings){let r=false;const f=rings.find(x=>x.length);if(f)ln+=360*Math.round((f[0][1]-ln)/360);for(const pts of rings)for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[a,b]=pts[i],[c,d]=pts[j];if((a>la)!==(c>la)&&ln<(d-b)*(la-a)/(c-a)+b)r=!r}return r}
 // The places that actually share an edge with place k. Bisectors are straight lines in a gnomonic projection centred on k.
 function neighbours(k,vs){
   const me=vs[k],e=unit(Math.abs(me[2])<.9?cross([0,0,1],me):cross([1,0,0],me)),n=cross(me,e),L=20;
@@ -58,7 +59,7 @@ function simplify(pts,tol){ // Douglas-Peucker, tolerance in degrees of latitude
 const KEY='hideseek-map';
 let S={size:'M',unit:'mi',clues:[],asked:[],style:'auto'},tab='ask',cat=null,act=null,query='',deck='all',stations=null;
 const isPt=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=90&&Math.abs(p[1])<=540;
-const flat=c=>[...(c.pts||[]),...(c.rings||c.lines||[]).flat()];
+const flat=c=>[...(c.pts||[]),...(c.rings||[]).flat(),...(c.lines||[]).flat()];
 function pack(pts){let o='',a=0,b=0;const w=v=>{v=v<0?~(v<<1):v<<1;while(v>=32){o+=String.fromCharCode((32|v&31)+63);v>>=5}o+=String.fromCharCode(v+63)};for(const p of pts){const x=Math.round(p[0]*1e5),y=Math.round(p[1]*1e5);w(x-a);w(y-b);a=x;b=y}return o}
 function unpack(s){if(typeof s!=='string')return s;const o=[];let i=0,a=0,b=0;const r=()=>{let v=0,h=0,c;do{c=s.charCodeAt(i++)-63;if(!(c>=0))throw Error('bad');v|=(c&31)<<h;h+=5}while(c>=32);return v&1?~(v>>1):v>>1};while(i<s.length){a+=r();b+=r();o.push([a/1e5,b/1e5])}return o}
 function clean(o){ // saved maps and shared links are untrusted input
@@ -77,7 +78,8 @@ function clean(o){ // saved maps and shared links are untrusted input
 }
 const STYLES={auto:'Automatic',bright:'Colourful',positron:'Light',dark:'Dark',raster:'Classic'};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S=clean(o)}catch{}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+const hist=[];const snapS=()=>JSON.stringify([S.clues,S.asked]);let last=snapS();
+function save(){const now=snapS();if(now!==last){hist.push(last);if(hist.length>40)hist.shift();last=now}try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 const FR={.25:'¼',.5:'½'},num=x=>FR[x]||+x.toFixed(x<10?1:0);
 const dist=mi=>S.unit==='mi'?num(mi)+' mi':mi*KM<1?Math.round(mi*KM*100)*10+' m':num(mi*KM)+' km';
 const near=mi=>S.unit==='mi'&&mi<.1?Math.round(mi*528)*10+' ft':S.unit==='mi'?+mi.toFixed(mi<10?2:0)+' mi':dist(mi);
@@ -126,13 +128,13 @@ function setBase(kind=S.style){
   let good=0,bad=0;const b=base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:OSM}).addTo(map);
   b.on('tileload',()=>{good++;if(base===b)$('#offline').hidden=true});b.on('tileerror',()=>{if(++bad>3&&!good&&base===b)$('#offline').hidden=false});
 }
-setBase();darkMode.addEventListener('change',()=>{if(S.style==='auto')setBase()});
+setBase();darkMode.addEventListener('change',()=>{if(S.style==='auto'){setBase();redraw()}});
 const marks=L.layerGroup().addTo(map),stLayer=L.layerGroup().addTo(map),draft=L.layerGroup().addTo(map),meLayer=L.layerGroup().addTo(map);
 const wide=()=>innerWidth>=820;
-function fit(b){map.fitBounds(b,{paddingTopLeft:[20,90],paddingBottomRight:[66,wide()||act?act?220:20:Math.min($('#sheet').offsetHeight,innerHeight*.5)+16],maxZoom:16})}
+function fit(b){const H=map.getSize().y;map.fitBounds(b,{paddingTopLeft:[20,Math.min(90,H*.15)],paddingBottomRight:[66,Math.min(H*.35,wide()||act?act?220:20:Math.min($('#sheet').offsetHeight,innerHeight*.5)+16)],maxZoom:16})}
 
 // Slide the map up if the panel would cover the points just used
-function reveal(ps){if(wide()||!ps.length)return;const low=Math.max(...ps.map(p=>map.latLngToContainerPoint(p).y)),top=innerHeight-sheet.offsetHeight-50;if(low>top)map.panBy([0,low-top])}
+function reveal(ps){if(wide()||!ps.length)return;const low=Math.max(...ps.map(p=>map.latLngToContainerPoint(p).y)),top=innerHeight-Math.min(sheet.offsetHeight,innerHeight*.5)-50;if(low>top)map.panBy([0,low-top])}
 
 const Mask=L.ImageOverlay.extend({_initImage(){const c=this._image=document.createElement('canvas');c.className='leaflet-image-layer mask leaflet-zoom-animated'}});
 let mask=null;
@@ -205,7 +207,7 @@ function overpass(q,signal){ // starts the next server when one fails or is slow
         .catch(()=>{if(!--left){clearTimeout(end);rej(Error('down'))}else if(n<once.length)next();else{clearTimeout(timer);timer=setTimeout(next,1500)}})};
     const end=setTimeout(()=>{all.abort();rej(Error('slow'))},45000);next()});
 }
-async function photon(f,b,signal){ // backup for places: only returns the closest 50 or so
+async function photon(f,b,signal){if(/\[iata\]/.test(f))throw Error('none'); // backup for places: only returns the closest 50 or so
   const t=[...f.matchAll(/\[(\w+)="?(\w+)"?\]/g)].find(m=>['tourism','leisure','amenity','natural','aeroway'].includes(m[1]));if(!t)throw Error('none');
   const c=b.getCenter(),r=await fetch(`https://photon.komoot.io/reverse?lat=${c.lat}&lon=${c.lng}&radius=${Math.ceil(b.getNorthEast().distanceTo(c)/1000)}&limit=50&osm_tag=${t[1]}:${t[2]}`,{signal});
   if(!r.ok)throw Error('down');return(await r.json()).features.map(x=>({lat:x.geometry.coordinates[1],lon:x.geometry.coordinates[0],tags:{name:x.properties.name}}));
@@ -213,7 +215,8 @@ async function photon(f,b,signal){ // backup for places: only returns the closes
 const nominatim=async(path,signal)=>{const r=await fetch('https://nominatim.openstreetmap.org/'+path,{signal});if(!r.ok)throw Error('down');return r.json()};
 const rings=g=>{const f=r=>r.map(([x,y])=>[+y.toFixed(5),+x.toFixed(5)]);return!g?[]:g.type==='Polygon'?g.coordinates.map(f):g.type==='MultiPolygon'?g.coordinates.flat().map(f):[]};
 function bounds(){const p=playArea();let b=p?L.latLngBounds(p.rings.flat()):map.getBounds();if(act&&act.a)b=L.latLngBounds(b.getSouthWest(),b.getNorthEast()).extend(act.a);return b}
-const bbox=b=>[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(x=>x.toFixed(4)).join();
+const wrap=x=>L.Util.wrapNum(x,[-180,180]);
+const bbox=b=>[b.getSouth(),L.Util.wrapNum(b.getWest(),[-180,180]),b.getNorth(),L.Util.wrapNum(b.getEast(),[-180,180])].map(x=>x.toFixed(4)).join();
 const tooBig=b=>b.getNorth()-b.getSouth()>5||b.getEast()-b.getWest()>7;
 function tidy(els){ // drop places outside the play area (rules: they don't exist) and same-name duplicates
   const p=playArea(),o=[];
@@ -226,22 +229,22 @@ function tidy(els){ // drop places outside the play area (rules: they don't exis
 const ANS={radar:['Yes, within','No'],thermo:['Hotter','Colder'],match:['Yes, same','No, different'],measure:['Closer','Further'],line:['Closer','Further'],area:['Yes, same','No, different'],stations:['Yes','No']};
 const isPoi=()=>['match','measure','tent'].includes(act.t);
 let ctl=null;
-function start(o){stopLoad();act={step:'a',pts:[],names:[],lines:[],rings:[],...o};document.body.classList.add('acting');$('#map').classList.add('pick');$('#results').hidden=true;map.invalidateSize();showAct()}
+function start(o){stopLoad();act={step:'a',pts:[],names:[],lines:[],rings:[],...o};document.body.classList.add('acting');$('#map').classList.add('pick');$('#results').hidden=true;$('#undo').disabled=false;map.invalidateSize();showAct()}
 function stopLoad(){if(ctl){ctl.abort();ctl=null}}
-function stop(){stopLoad();act=null;draft.clearLayers();document.body.classList.remove('acting');$('#map').classList.remove('pick');$('#act').hidden=true;map.invalidateSize();render();redraw()}
+function stop(){hush();shown='';stopLoad();act=null;draft.clearLayers();document.body.classList.remove('acting');$('#map').classList.remove('pick');$('#act').hidden=true;map.invalidateSize();render();redraw()}
 function finish(extra){
   const{t,label,a,b,r,pts,lines,rings:rg,cat:k,name}=act,c={t,label,cat:k||'',key:act.key||'',yes:false,off:false,...extra};
   if(a)c.a=a;if(b)c.b=b;if(r!==undefined)c.r=r;if(name&&!c.name)c.name=name;
   if(t==='area')c.rings=rg;else if(t==='line')c.lines=lines;else if(pts.length)c.pts=pts;
-  if(label==='Play area')S.clues=S.clues.filter(x=>x.label!=='Play area');
+  if(label==='Play area'){S.clues=S.clues.filter(x=>x.label!=='Play area');stations=null}
   label==='Play area'?S.clues.unshift(c):S.clues.push(c);
   if(act.key&&!S.asked.includes(act.key))S.asked.push(act.key);
   save();stop();drawMarks();reveal([c.a,c.b].filter(Boolean));
 }
-const rnd=ll=>{ll=ll.wrap();return[+ll.lat.toFixed(5),+ll.lng.toFixed(5)]};
+const rnd=ll=>{return[+ll.lat.toFixed(5),+ll.lng.toFixed(5)]};
 function put(p){
   if(!act)return;
-  if(act.step==='a'){
+  if(act.step==='a'||(act.step==='fail'&&act.a)){
     act.a=p;
     if(act.t==='thermo')act.step='b';else if(act.t==='pin')act.step='zone';else if(act.t==='radar')act.step='ans';
     else return load();
@@ -260,9 +263,9 @@ async function load(){
   if(act.hand){act.step='draw';return showAct()}
   const b=bounds();act.step='load';act.fail='';showAct();
   try{
-    if(act.kind!=='area'&&tooBig(b)){act.fail='That is too much map to search. '+(playArea()?'Use a smaller play area':'Zoom in or set a play area')+', or tap them in by hand.';throw 0}
+    if(!['area','route'].includes(act.kind)&&act.t!=='tent'&&tooBig(b)){act.fail='That is too much map to search. '+(playArea()?'Use a smaller play area':'Zoom in or set a play area')+', or tap them in by hand.';throw 0}
     if(act.kind==='area'){
-      const j=await nominatim(`reverse?format=jsonv2&lat=${act.a[0]}&lon=${act.a[1]}&zoom=${act.z}&polygon_geojson=1&polygon_threshold=0.0005&accept-language=en`,sig);if(!live())return;
+      const j=await nominatim(`reverse?format=jsonv2&lat=${act.a[0]}&lon=${wrap(act.a[1])}&zoom=${act.z}&polygon_geojson=1&polygon_threshold=0.0005&accept-language=en`,sig);if(!live())return;
       act.rings=rings(j.geojson);act.name=j.name||'';if(!act.rings.length)throw 0;act.step='check';fit(L.latLngBounds(act.rings.flat()));
     }else if(act.kind==='line'){
       const els=await overpass(act.f.replaceAll('{b}',bbox(b))+`out geom(${bbox(b)});`,sig);if(!live())return;
@@ -271,7 +274,7 @@ async function load(){
       act.lines=raw;if(!raw.length){act.fail='None found in '+(playArea()?'your play area':'view')+'. If that\'s right, the answer is null and nothing gets cut. Otherwise trace it by hand.';throw 0}
       act.step='check';
     }else if(act.kind==='route'){
-      const els=await overpass(`rel(around:600,${act.a})[type=route][route~"^(subway|light_rail|train|tram|monorail|ferry|bus)$"];out tags;`,sig);if(!live())return;
+      const els=await overpass(`rel(around:600,${act.a[0]},${wrap(act.a[1])})[type=route][route~"^(subway|light_rail|train|tram|monorail|ferry|bus)$"];out tags;`,sig);if(!live())return;
       const rank=['subway','train','light_rail','monorail','tram','ferry','bus'];
       act.items=els.map(x=>({id:x.id,n:x.tags.name||x.tags.ref||'Unnamed line',k:x.tags.route})).sort((x,y)=>rank.indexOf(x.k)-rank.indexOf(y.k)||x.n.localeCompare(y.n,'en',{numeric:true})).slice(0,120);
       if(!act.items.length){act.fail='No transit lines found within a few blocks. Tap closer to your line.';throw 0}act.step='route';
@@ -298,8 +301,8 @@ async function useRoute(it){
   showAct();
 }
 function useStation(x){const n=[...x.n].length,o=act.all.filter(y=>[...y.n].length===n);act.pts=o.map(y=>y.p);act.name=x.n+' ('+n+' characters)';act.r=S.size==='L'?.5:.25;act.step='ans';showAct()}
-async function searchArea(){const me=act,q=await ask('Which area?','Type its name, for example Brooklyn.','Search',{});if(!q||act!==me)return;
-  try{const j=(await nominatim('search?format=jsonv2&limit=5&polygon_geojson=1&polygon_threshold=0.0005&accept-language=en&q='+encodeURIComponent(q))).find(x=>rings(x.geojson).length);if(act!==me)return;
+async function searchArea(){const me=act,st=act.step,q=await ask('Which area?','Type its name, for example Brooklyn.','Search',{});if(!q||act!==me)return;
+  try{const j=(await nominatim('search?format=jsonv2&limit=5&polygon_geojson=1&polygon_threshold=0.0005&accept-language=en&q='+encodeURIComponent(q))).find(x=>rings(x.geojson).length);if(act!==me||act.step!==st)return;
     if(!j)return toast('No area called "'+q+'"');act.rings=rings(j.geojson);act.name=j.name||q;act.step='check';fit(L.latLngBounds(act.rings.flat()));showAct()}catch{toast('Search isn\'t answering. Try again.')}}
 const byHand=()=>{act.step='draw';act.hand=true;act.rings=[];act.lines=[];act.name='';showAct()};
 function drawDraft(){
@@ -317,7 +320,8 @@ function drawDraft(){
   if(act.a){if(act.r&&act.t!=='stations'&&act.t!=='pin')ring(act.a,act.r,k).addTo(draft);if(act.t==='thermo'&&!act.b){ring(act.a,act.d,'#fff',{weight:7,opacity:.8}).addTo(draft);ring(act.a,act.d,'#1b1b2f',{dashArray:'4 8'}).addTo(draft)};pin(act.a,act.t==='thermo'?'A':'',k).addTo(draft)}
   if(act.b){L.polyline([act.a,act.b],{color:'#1b1b2f',weight:3,dashArray:'2 7',interactive:false}).addTo(draft);pin(act.b,'B',k).addTo(draft)}
 }
-function showAct(){
+let shown='';function showAct(){
+  if(act.step!==shown){hush();shown=act.step}
   drawDraft();
   const row=el('div',{className:'row'}),add=(...b)=>row.append(...b);let m='',mid=null;
   const gps=()=>add(btn('Use my location',()=>locate(p=>put(p)),'pri','locate'));
@@ -326,7 +330,7 @@ function showAct(){
   if(st==='a'){m=act.t==='thermo'?'Tap where you started.':act.t==='pin'?'Tap the station or spot.':act.kind==='route'?'Tap a spot next to the line you are riding.':'Tap where the seekers are.';gps()}
   else if(st==='b'){m='Now tap where you ended. The dashed ring is '+dist(act.d)+' from the start.';gps()}
   else if(st==='load'){m='Looking it up…';mid=el('div',{className:'busy'})}
-  else if(st==='fail'){m=act.fail;if(act.kind!=='area'||act.a)add(btn('Try again',load,'pri'));if(act.kind==='area')add(btn('Search by name',searchArea));if(!['route','namelen'].includes(act.kind))add(hand())}
+  else if(st==='fail'){m=act.fail;if(act.key&&/^None found/.test(m))add(btn('Mark as asked',()=>{if(!S.asked.includes(act.key))S.asked.push(act.key);save();stop()},'pri','check'));if(act.kind!=='area'||act.a)add(btn('Try again',load,/^None found/.test(m)?'':'pri'));if(act.kind==='area')add(btn('Search by name',searchArea));if(!['route','namelen'].includes(act.kind))add(hand())}
   else if(st==='check'){
     m=act.t==='area'?(act.name?'You are in '+act.name+'. Is that the right area?':'Is this the right area?'):'Found these. Do they look right?';
     add(btn('Looks right',()=>{act.step='ans';showAct()},'pri','check'));if(act.t==='area')add(btn('Search by name',searchArea));add(hand())}
@@ -367,16 +371,16 @@ let left=0;
 function drawStations(){
   stLayer.clearLayers();if(!stations)return;left=0;
   const fs=S.clues.filter(c=>!c.off).map(ruleOut).filter(Boolean),r=(S.size==='L'?.5:.25)*.98,no=S.clues.filter(c=>!c.off&&c.t==='stations'&&!c.yes).flatMap(c=>c.pts);
-  const ok=p=>{const v=vec(p);return!fs.some(f=>f(v,p[0],p[1]))};
+  const on=S.clues.filter(c=>!c.off&&c.t==='stations'&&c.yes);const ok=p=>{const v=vec(p);return!fs.some(f=>f(v,p[0],p[1]))};
   for(const s of stations){const cs=Math.cos(s.p[0]*rad),g=r/(R*rad);
-    let can=!no.some(q=>miles(q,s.p)<.06);
+    let can=!no.some(q=>miles(q,s.p)<.06)&&on.every(c=>c.pts.some(q=>miles(q,s.p)<.12));
     if(can){can=ok(s.p);for(const q of[1,.5])for(let i=0;i<12&&!can;i++)can=ok([s.p[0]+g*q*Math.sin(i*Math.PI/6),s.p[1]+g*q*Math.cos(i*Math.PI/6)/cs])}
     if(can)left++;
     L.circleMarker(s.p,{radius:can?6:3,color:'#fff',weight:can?2:1,fillColor:can?'#2f6bff':'#8d8da3',fillOpacity:1,bubblingMouseEvents:true}).bindTooltip(el('span',{textContent:s.n||'Station'})).addTo(stLayer)}
 }
 async function loadStations(e){
   const b=bounds();if(tooBig(b))return toast('Zoom in or set a play area first');const t=e.currentTarget;t.disabled=true;t.lastChild.textContent='Loading stations…';
-  try{const o=tidy(await overpass(`${STATION}(${bbox(b)});out center tags 3000;`));if(!o.length)toast('No stations found here');else{stations=o;drawStations();fit(L.latLngBounds(o.map(x=>x.p)))}}
+  try{const o=tidy(await overpass(`${STATION}(${bbox(b)});out center tags 3000;`));if(!o.length)toast('No stations found here');else{stations=o;drawStations();if(!act)fit(L.latLngBounds(o.map(x=>x.p)))}}
   catch{toast('The lookup service isn\'t answering. Try again in a minute.')}render();
 }
 
@@ -384,7 +388,16 @@ async function loadStations(e){
 const fits=o=>!o.s||o.s.includes(S.size);
 const optName=o=>o.k==='radar'||o.k==='thermo'?(o.d?dist(o.d):o.n):o.n;
 const keyOf=(q,o)=>q.id+':'+(o.n||o.d);
+// Without a play area, a closer place just off screen would be missed and the wrong ground greyed out
+function needArea(then){
+  const go=f=>()=>{$('#dlg').close();f()};
+  modal(el('div',{className:'box'},el('h2',{textContent:'Set your play area first'}),P('Otherwise places just off screen get missed and the map gets cut wrong.','mut'),
+    btn('Use the map on screen',go(()=>{const r=$('#map').getBoundingClientRect(),low=(wide()?r.height:innerHeight-sheet.offsetHeight-r.top),b=L.latLngBounds(map.containerPointToLatLng([0,wide()?0:70]),map.containerPointToLatLng([r.width,Math.max(low,160)]));
+      S.clues.unshift({t:'area',label:'Play area',cat:'',key:'',name:'map on screen',yes:true,off:false,rings:[[b.getNorthWest(),b.getNorthEast(),b.getSouthEast(),b.getSouthWest()].map(rnd)]});stations=null;changed();then()}),'pri wideb'),
+    btn('Search a city',go(()=>$('#place').focus()),'wideb','search'),btn('Draw it',go(()=>drawArea('Play area','Is this your play area?')),'wideb','polygon')));
+}
 async function useCard(q,o){
+  if(!playArea()&&(o.k==='line'||o.k==='namelen'||(o.k==='poi')))return needArea(()=>useCard(q,o));
   const key=keyOf(q,o),label=q.name+': '+optName(o)+(o.k==='tent'?' within '+dist(o.d):''),x={key,label,cat:q.id,art:q.art||q.id};
   if(o.k==='note'){const i=S.asked.indexOf(key);i<0?S.asked.push(key):S.asked.splice(i,1);save();return render()}
   if(o.k==='radar'){let r=o.d;if(!r){const v=await ask('Custom radius',null,'Use it',{type:'number',mode:'decimal',hint:S.unit==='mi'?'Miles':'Kilometres'});if(v===null)return;if(!(+v>0))return toast('Enter a number above 0');r=S.unit==='mi'?+v:v/KM}
@@ -407,7 +420,7 @@ function showCard(img,name,text,cost,c){
 }
 function render(){
   document.querySelectorAll('#tabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  $('#count').hidden=!S.clues.length;$('#count').textContent=S.clues.length;$('#undo').disabled=!S.clues.length&&!act;
+  $('#count').hidden=!S.clues.length;$('#count').textContent=S.clues.length;$('#undo').disabled=!hist.length&&!act;
   const k=[],B=$('#body');
   if(tab==='ask'&&cat){
     const q=QUESTIONS.find(x=>x.id===cat),hero=el('div',{className:'hero'+(['#2f6bff','#7c5cff'].includes(q.c)?' lt':'')},art(q.art||q.id),P(q.ask));hero.style.setProperty('--c',q.c);
@@ -441,7 +454,7 @@ function render(){
     if(!S.clues.length)k.push(el('div',{className:'empty'},svg('0 0 48 48',ART.logo,''),el('h2',{textContent:'No clues yet'}),P('Ask a question to start cutting down the map.','mut')));
     S.clues.forEach((c,i)=>{const q=QUESTIONS.find(x=>x.id===c.cat),d=el('div',{className:'clue'+(c.off?' off':'')},q?art(q.art||q.id):svg('0 0 48 48',ART.logo,'art'),el('div',{},el('b',{textContent:c.label}),el('span',{className:'mut',textContent:answer(c)})));
       if(!['pin','tent'].includes(c.t))d.append(ibtn('swap','Flip the answer',()=>{c.yes=!c.yes;changed()}));
-      d.append(ibtn(c.off?'eye_off':'eye',c.off?'Show':'Hide',()=>{c.off=!c.off;changed()}),ibtn('trash','Delete',()=>{S.clues.splice(i,1);unask(c);changed()}));k.push(d)});
+      d.append(ibtn(c.off?'eye_off':'eye',c.off?'Show':'Hide',()=>{c.off=!c.off;changed()}),ibtn('trash','Delete',()=>{hush();S.clues.splice(i,1);unask(c);changed()}));k.push(d)});
     if(S.clues.length)k.push(P('Sharing sends a snapshot. Send a new one after each clue.','mut'));
   }
   B.replaceChildren(...k);
@@ -479,11 +492,11 @@ async function fromLink(){
 addEventListener('hashchange',fromLink);
 
 /* ---------- Search ---------- */
-$('#find').onsubmit=async e=>{e.preventDefault();const q=$('#place').value.trim(),box=$('#results');if(!q)return;$('#place').blur();
+let sq=0;$('#find').onsubmit=async e=>{e.preventDefault();const q=$('#place').value.trim(),box=$('#results'),my=++sq;if(!q)return;$('#place').blur();
   box.hidden=false;box.replaceChildren(el('div',{className:'busy',style:'margin:12px'}));
   let o;try{o=(await nominatim('search?format=jsonv2&limit=6&polygon_geojson=1&polygon_threshold=0.0005&accept-language=en&q='+encodeURIComponent(q))).map(x=>({n:x.display_name,b:x.boundingbox.map(Number),p:[+x.lat,+x.lon],rings:rings(x.geojson),name:x.name}))}
   catch{try{const j=await(await fetch('https://photon.komoot.io/api/?limit=6&q='+encodeURIComponent(q))).json();o=j.features.map(x=>{const c=x.geometry.coordinates,t=x.properties.extent,p=x.properties;return{n:[p.name,p.state,p.country].filter(Boolean).join(', '),p:[c[1],c[0]],b:t?[t[3],t[1],t[0],t[2]]:null,rings:[],name:p.name}})}catch{box.replaceChildren(P('Search isn\'t answering. Try again in a minute.','mut box'));return}}
-  if(!o.length)return box.replaceChildren(P('No match for "'+q+'".','mut box'));
+  if(my!==sq)return;if(!o.length)return box.replaceChildren(P('No match for "'+q+'".','mut box'));
   const go=x=>x.b&&x.b.every(Number.isFinite)?fit([[x.b[0],x.b[2]],[x.b[1],x.b[3]]]):map.setView(x.p,14);
   box.replaceChildren(...o.map(x=>el('button',{type:'button',className:'pickrow',onclick:()=>{go(x);
     if(act||!x.rings.length)return box.hidden=true;
@@ -499,7 +512,7 @@ function snap(p){sheet.dataset.pos=p;if(!wide())document.documentElement.style.s
  g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();snap({peek:'half',half:'full',full:'peek'}[sheet.dataset.pos])}}}
 addEventListener('resize',()=>snap(sheet.dataset.pos));snap('half');
 document.querySelectorAll('#tabs [data-t]').forEach(b=>b.onclick=()=>{if(act)return;if(tab===b.dataset.t)cat=null;tab=b.dataset.t;if(sheet.dataset.pos==='peek')snap('half');render();$('#body').scrollTop=0});
-$('#undo').onclick=()=>{if(act)return stop();const c=S.clues.pop();if(c){unask(c);toast('Removed '+c.label);changed()}};
+$('#undo').onclick=()=>{if(act)return stop();const h=hist.pop();if(h){last=h;[S.clues,S.asked]=JSON.parse(h);toast('Undone');changed()}};
 $('#gps').onclick=()=>locate(p=>{meLayer.clearLayers();ring(p,.05,'#2f6bff',{weight:1,fill:true,fillOpacity:.15}).addTo(meLayer);dotAt(p,{fillColor:'#2f6bff',radius:8,weight:3}).addTo(meLayer)});
 $('#style').onclick=()=>{const d=modal(el('div',{className:'box'},el('h2',{textContent:'Map style'}),...Object.entries(STYLES).map(([k,n])=>el('button',{type:'button',className:'pickrow',onclick:()=>{S.style=k;save();setBase();redraw();$('#dlg').close()}},icon(k===S.style?'check':'layers'),el('span',{textContent:n})))))};
 render();drawMarks();redraw();fromLink();
