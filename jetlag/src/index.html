@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#ff5a4e">
+<title>Hide + Seek Map</title>
+<!--ICON-->
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="map" aria-label="Game map"></div>
+<div id="offline" hidden><b>The map background can't load here</b><span>Open this page in a normal browser with internet. The tools still work.</span></div>
+<header id="top">
+  <form id="find" role="search"><span id="mark"></span><input id="place" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search a city or place" aria-label="Search a city or place"><button aria-label="Search" data-i="search"></button></form>
+  <div id="results" hidden></div>
+</header>
+<nav id="tools" aria-label="Map tools">
+  <button id="gps" aria-label="Show my location" title="Show my location" data-i="locate"></button>
+  <button id="style" aria-label="Change map style" title="Change map style" data-i="layers"></button>
+  <button id="undo" aria-label="Undo last" title="Undo last" data-i="undo"></button>
+</nav>
+<section id="act" aria-live="polite" hidden></section>
+<main id="sheet" data-pos="half">
+  <button id="grip" aria-label="Resize panel"></button>
+  <div id="tabs" role="tablist">
+    <button role="tab" data-t="ask"><span data-i="question"></span>Questions</button>
+    <button role="tab" data-t="deck"><span data-i="cards"></span>Hider cards</button>
+    <button role="tab" data-t="log"><span data-i="list"></span>Map log<b id="count" hidden></b></button>
+  </div>
+  <div id="body"></div>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>/*VENDOR*/</script>
+<script>/*APP*/</script>
+</body>
+</html>

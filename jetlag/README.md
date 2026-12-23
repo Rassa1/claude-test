@@ -1,7 +1,13 @@
 # Hide + Seek Map
 
-Unofficial map tool for the Jet Lag: The Game hide and seek home game. One file, no build step: host `index.html` anywhere.
+Unofficial companion map for the Jet Lag: The Game hide and seek home game. `index.html` is one self-contained file: host it anywhere or open it directly (needs internet for the map).
 
-Pick a question card, tap the map, enter the answer, and the area the hider can't be in goes grey. **Map log** has a share link that carries the whole map.
+- **Questions:** pick a card, tap the map, enter the answer. The area the hider can't be in goes grey. Places, borders, coastlines, transit lines and stations load from OpenStreetMap.
+- **Hider cards:** every curse, powerup and time bonus, adjusted for game size.
+- **Map log:** flip, hide or delete clues, and share the whole map as a link.
 
-Uses Leaflet, OpenStreetMap tiles, Overpass (places) and Nominatim (city search). Card text is paraphrased. Rules reference: https://www.lifack.ch/docs/quick_start_guide/
+## Editing
+
+Edit `src/`, then run `node build.mjs` to rebuild `index.html`. Libraries are in `vendor/` (licences in `vendor/LICENSES.txt`).
+
+Map: OpenFreeMap, with OpenStreetMap tiles as backup. Places: public Overpass servers, then Photon. Search and regions: Nominatim. Card text is paraphrased and the art is original. Rules reference: https://www.lifack.ch/docs/quick_start_guide/
