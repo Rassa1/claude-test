@@ -11,3 +11,7 @@ Unofficial companion map for the Jet Lag: The Game hide and seek home game. `ind
 Edit `src/`, then run `node build.mjs` to rebuild `index.html`. Libraries are in `vendor/` (licences in `vendor/LICENSES.txt`).
 
 Map: OpenFreeMap, with OpenStreetMap tiles as backup. Places: public Overpass servers, then Photon. Search and regions: Nominatim. Card text is paraphrased and the art is original. Rules reference: https://www.lifack.ch/docs/quick_start_guide/
+
+## Bay Area page
+
+A version with all map data beside the page, for hosts that block outside requests. The scripts in `bay/` make it. Run them from an empty working folder: download the tile and style files and run `tiles.py`, `strip.py`, `op.sh`/`op2.sh` (Overpass), `reg.py` (borders), `pack.py`, then `comp.js <path to src/cards.js>`. Then run `node build.mjs <that folder>`, which writes `site/`. The data itself isn't in this repo.

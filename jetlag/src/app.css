@@ -127,3 +127,4 @@ dialog::backdrop{background:#10101a99}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:3s!important}}
 .wideb{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
