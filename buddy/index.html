@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Mort</title>
+<meta name="claude:search" content="Mort is a snarky cartoon toad that lives on your screen as a small floating desktop buddy or virtual pet. Click him to poke him, type to him and he answers back with sarcastic replies written by Claude, and he mutters now and then on his own. Yellow page with a grumpy green toad and a speech bubble.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;800&display=swap">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["overlay","menu-bar"]}</script>
+<style>
+:root{--ink:#1d2417;--sun:#f4c62f;--paper:#fffdf4;--skin:#6f9440;--belly:#cfd98a;--hot:#d8432b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%;background:var(--sun)}
+body{margin:0;min-height:100%;color:var(--ink);font:500 16px/1.4 Grandstander,"Comic Sans MS",sans-serif;overflow-x:hidden}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 16px}
+h1{font-size:48px;font-weight:800;line-height:1.05;margin:0}
+#intro{text-align:center;max-width:460px}#intro p{margin:8px 0 16px}
+#note:empty{display:none}
+#pet{width:min(100%,340px);display:flex;flex-direction:column;align-items:center;gap:10px}
+#talk{width:100%;display:flex;flex-direction:column;gap:8px}
+#bubble{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:12px 14px;max-height:190px;overflow-y:auto;overflow-wrap:anywhere}
+form{display:flex;gap:6px}
+input{flex:1;font:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:6px 12px;height:44px}
+button{font:inherit;font-weight:800;min-height:44px;padding:6px 16px;border:3px solid var(--ink);border-radius:14px;background:var(--ink);color:var(--paper);cursor:pointer}
+button:hover{background:#39452c}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#toad{all:unset;display:block;width:190px;cursor:grab;touch-action:none;border-radius:40%}
+#toad:focus-visible{outline:3px solid var(--hot)}
+#toad svg{display:block;width:100%;overflow:visible}
+#body{transform-origin:100px 150px;animation:breathe 3.4s ease-in-out infinite}
+#toad.hop svg{animation:hop .4s}
+#toad.think #body{animation-duration:.7s}
+.lid{transition:transform .2s;transform-box:fill-box;transform-origin:top;transform:scaleY(.45)}
+.pupil{transition:transform .2s}
+.blink .lid{transform:scaleY(1)!important}
+[data-mood=shocked] .lid{transform:scaleY(0)}
+[data-mood=happy] .lid{transform:scaleY(.2)}
+[data-mood=sleepy] .lid{transform:scaleY(.85)}
+[data-mood=annoyed] .lid{transform:scaleY(.6)}
+[data-mood=eyeroll] .lid{transform:scaleY(.1)}
+[data-mood=eyeroll] .pupil{transform:translateY(-8px)}
+@keyframes breathe{50%{transform:scale(1.025,.97)}}
+@keyframes hop{40%{transform:translateY(-12px) scale(.97,1.04)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* floating on the desktop */
+html.float{background:transparent;overflow:hidden}
+.float body{background:transparent;overflow:hidden}
+.float #intro{display:none}
+.float main{height:100vh;min-height:0;padding:6px;justify-content:flex-end;align-items:flex-end}
+.float #pet{width:100%;align-items:flex-end}
+.float #toad{width:130px}
+.float:not(.open) #talk{display:none}
+</style></head><body>
+<main>
+<div id="intro">
+<h1>Mort</h1>
+<p>A toad with opinions. Poke him, or tell him something you’ll regret.</p>
+<button id="go" hidden>Install Mort</button>
+<p id="note" role="status"></p>
+</div>
+<div id="pet">
+<div id="talk">
+<div id="bubble" aria-live="polite">Oh good. You.</div>
+<form id="form"><input id="say" autocomplete="off" maxlength="600" placeholder="Say something" aria-label="Say something to Mort"><button id="send">Say</button></form>
+</div>
+<button id="toad" data-mood="smug" aria-label="Poke Mort">
+<svg viewBox="0 0 200 160" stroke="#1d2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<g id="body">
+<path fill="#5b7c33" d="M38 98C8 100 4 140 22 150h42zM162 98c30 2 34 42 16 52h-42z"/>
+<path fill="#6f9440" d="M100 40c52 0 74 34 74 66 0 30-24 44-74 44s-74-14-74-44c0-32 22-66 74-66z"/>
+<path fill="#cfd98a" stroke="none" d="M100 101c38 0 56 8 56 20 0 16-22 26-56 26s-56-10-56-26c0-12 18-20 56-20z"/>
+<g fill="#4f6d2b" stroke="none"><circle cx="42" cy="86" r="5"/><circle cx="53" cy="76" r="3"/><circle cx="159" cy="88" r="5"/><circle cx="100" cy="53" r="4"/><circle cx="111" cy="60" r="3"/></g>
+<g id="eyes">
+<circle cx="63" cy="43" r="25" fill="#fffdf4"/><circle cx="137" cy="43" r="25" fill="#fffdf4"/>
+<g class="pupil" fill="#1d2417" stroke="none"><ellipse cx="66" cy="47" rx="12" ry="8"/><ellipse cx="134" cy="47" rx="12" ry="8"/></g>
+<clipPath id="l"><circle cx="63" cy="43" r="24"/></clipPath><clipPath id="r"><circle cx="137" cy="43" r="24"/></clipPath>
+<g clip-path="url(#l)"><rect class="lid" x="36" y="16" width="54" height="54" fill="#5b7c33"/></g>
+<g clip-path="url(#r)"><rect class="lid" x="110" y="16" width="54" height="54" fill="#5b7c33"/></g>
+<circle cx="63" cy="43" r="25" fill="none"/><circle cx="137" cy="43" r="25" fill="none"/>
+</g>
+<g stroke-width="3"><path d="M93 82v1M107 82v1"/></g>
+<path id="mouth" fill="none" d="M58 104q44 6 84-6"/>
+<path fill="#6f9440" d="M48 152c-2-14 6-22 14-22s16 8 14 22M124 152c-2-14 6-22 14-22s16 8 14 22"/>
+</g></svg></button>
+</div>
+</main>
+<script type="module">
+const $=i=>document.getElementById(i), root=document.documentElement, toad=$('toad'), say=$('say');
+const pick=a=>a[Math.random()*a.length|0];
+const MOUTH={smug:'M58 104q44 6 84-6',eyeroll:'M62 106h76',annoyed:'M60 110q40-14 80 0',shocked:'M88 104q12-10 24 0q0 16-12 16t-12-16',sleepy:'M70 105q30 4 60 0',happy:'M58 98q42 24 84 0'};
+const POKES=[['annoyed','Do I poke you while you’re doing nothing?'],['eyeroll','Yes, very good, you found the button.'],['smug','That’s your big move today, is it?'],['shocked','Hey! Skin contact is extra.'],['annoyed','I felt that. Emotionally, not at all.'],['sleepy','I was asleep. It was better.'],['smug','You have a whole computer and you chose this.'],['eyeroll','Say something or stop touching the toad.']];
+const IDLE=[['smug','Still here? Bold use of a life.'],['eyeroll','I’ve watched moss make faster progress.'],['smug','How many tabs is that? No, don’t tell me.'],['sleepy','Wake me when something happens. So, never.'],['annoyed','Your posture is a cry for help.'],['happy','Drink some water. I only say it because I need an audience.'],['eyeroll','Ah, the “I’ll just check one thing” technique.'],['smug','You blinked. Most work you’ve done in a while.'],['annoyed','I live on your desktop and even I go outside more.'],['smug','That thing you’re avoiding says hi.']];
+const LATE=[['sleepy','It’s past midnight. Even I have standards.'],['annoyed','Go to bed. The internet will still be bad tomorrow.']];
+const RULES='You are Mort, a small grumpy toad who lives on the user’s computer screen as a desktop buddy. Reply to the last message in character: dry, snarky, quick, specific to what they actually said. Tease like a good friend; never cruel, no slurs, no digs at looks, identity or real insecurities. If they ask a real question, answer it correctly, with attitude. If they seem genuinely upset or in trouble, drop the snark and be kind and useful. You cannot see their screen, so never pretend to. At most 30 words, plain text, no emoji. Format: one mood word from smug, eyeroll, annoyed, shocked, sleepy, happy, then |, then the reply. Example: eyeroll|Groundbreaking. Alert the press.';
+let desktop=null, sample=null, busy=false, quiet=false, floating=false, open=false, timer, log=[];
+try{log=JSON.parse(localStorage.mortLog||'[]');quiet=localStorage.mortQuiet==='1'}catch{}
+const ready=claude_('sample').then(s=>sample=s);
+function claude_(n){return window.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null)}
+
+function speak(mood,text){
+  if(!MOUTH[mood])mood='smug';
+  toad.dataset.mood=mood;$('mouth').setAttribute('d',MOUTH[mood]);
+  $('bubble').textContent=text;$('bubble').scrollTop=0;
+  toad.classList.remove('hop');void toad.offsetWidth;toad.classList.add('hop');
+  setOpen(true);
+}
+async function setOpen(on){
+  clearTimeout(timer);
+  if(on)timer=setTimeout(()=>{busy||say.value||$('pet').matches(':hover')||(document.hasFocus()&&document.activeElement===say)?setOpen(true):setOpen(false)},12000);
+  if(!floating||on===open)return;
+  open=on;
+  const size=on?{width:300,height:400}:{width:150,height:130};
+  if(!on)root.classList.remove('open');
+  await desktop.window.place({pin:'bottom_right',...size}).catch(console.error);
+  if(open)root.classList.add('open');
+}
+async function reply(text){
+  await ready;
+  if(!sample)return ['annoyed','My brain’s not connected here. Open me from the Claude app and try again.'];
+  log.push({role:'user',content:text});
+  while(log.length>20||log[0]?.role==='assistant')log.shift();
+  try{
+    const input=log.map(m=>({...m}));
+    input[0].content=RULES+'\n\nLocal time: '+new Date().toLocaleString()+'\n\nThe chat starts here:\n'+input[0].content;
+    const r=(await sample(input,{cache:false,modelTier:'default'})).text.trim();
+    const m=r.match(/^\W*(\w+)\s*\|\s*([\s\S]+)$/), out=m?[m[1].toLowerCase(),m[2].trim()]:['smug',r];
+    log.push({role:'assistant',content:out.join('|')});
+    try{localStorage.mortLog=JSON.stringify(log)}catch{}
+    return out;
+  }catch(e){
+    log.pop();console.error(e);
+    if(e?.code==='rate_limited')return ['sleepy','You’ve hit your Claude limit. I’m on break. Try me later.'];
+    if(e?.code==='not_granted')return ['annoyed','You have to let me use Claude before I can think of insults.'];
+    return ['eyeroll','Lost my train of thought. Say it again.'];
+  }
+}
+async function send(text){
+  if(busy)return;busy=true;$('send').disabled=true;
+  $('bubble').textContent='Hmm…';toad.classList.add('think');setOpen(true);
+  const r=await reply(text);
+  busy=false;$('send').disabled=false;toad.classList.remove('think');speak(...r);
+}
+$('form').onsubmit=e=>{e.preventDefault();const t=say.value.trim();if(!t||busy)return;say.value='';send(t)};
+
+// click = poke, drag = move the window
+let drag=null,moved=false;
+toad.onpointerdown=async e=>{
+  moved=false;if(!floating||e.button)return;
+  const d=drag={x:e.screenX,y:e.screenY};toad.setPointerCapture(e.pointerId);
+  d.b=await desktop.window.getBounds().catch(()=>null);
+};
+toad.onpointermove=async e=>{
+  const d=drag;if(!d)return;
+  d.dx=e.screenX-d.x;d.dy=e.screenY-d.y;
+  if(Math.hypot(d.dx,d.dy)>5)moved=true;
+  if(!moved||!d.b||d.run)return;
+  d.run=true;let x,y;
+  do{x=d.dx;y=d.dy;await desktop.window.setBounds({x:Math.round(d.b.x+x),y:Math.round(d.b.y+y)}).catch(console.error)}while(x!==d.dx||y!==d.dy);
+  d.run=false;
+};
+toad.onpointerup=toad.onpointercancel=()=>{drag=null};
+toad.onclick=async()=>{
+  if(moved||busy){moved=false;return}
+  speak(...pick(POKES));if(floating)setTimeout(()=>say.focus(),150);
+};
+document.onkeydown=e=>{if(e.key==='Escape'){say.value='';say.blur();setOpen(false)}};
+
+function menu(){return [
+  {label:'Talk to Mort',click:()=>{desktop.window.show().catch(()=>{});speak('smug','You rang.');setTimeout(()=>say.focus(),150)}},
+  {label:'Shush (only talks when poked)',type:'checkbox',checked:quiet,click:()=>{quiet=!quiet;try{localStorage.mortQuiet=quiet?'1':'0'}catch{}tray();speak(quiet?'annoyed':'happy',quiet?'Fine. Suffer in silence.':'I knew you’d miss me.')}},
+  {label:'Forget our chats',click:()=>{log=[];try{localStorage.removeItem('mortLog')}catch{}speak('smug','Who are you again?')}}]}
+function tray(){
+  const c=document.createElement('canvas');c.width=c.height=64;face(c);
+  return desktop.tray.set({icon:c.toDataURL('image/png'),iconIsTemplate:false,toolTip:'Mort',menu:menu()}).catch(console.error);
+}
+function face(c){
+  const g=c.getContext('2d'),s=c.width/64;g.scale(s,s);g.lineWidth=3;g.strokeStyle='#1d2417';
+  const o=(x,y,a,b,f,l=1)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fillStyle=f;g.fill();l&&g.stroke()};
+  o(32,40,28,20,'#6f9440');
+  for(const x of[18,46]){o(x,20,12,12,'#fffdf4');g.beginPath();g.arc(x,20,10.5,Math.PI,0);g.fillStyle='#5b7c33';g.fill();o(x,23,5,3.5,'#1d2417',0)}
+  g.beginPath();g.moveTo(16,44);g.quadraticCurveTo(34,48,48,41);g.stroke();
+}
+document.oncontextmenu=e=>{if(!floating||e.target===say)return;e.preventDefault();desktop.Menu.popup(menu()).catch(console.error)};
+
+setInterval(()=>{if(Math.random()<.3&&Math.random()<.9){toad.classList.add('blink');setTimeout(()=>toad.classList.remove('blink'),140)}},1500);
+function mutter(){setTimeout(()=>{
+  const h=new Date().getHours();
+  if(!quiet&&!busy&&!say.value&&!drag&&floating)speak(...pick(h<5?LATE:IDLE));
+  mutter()},(6+Math.random()*9)*60000)}
+mutter();
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({draft:say.value}));hot?.ready?.(d=>{if(d?.draft&&!say.value)say.value=d.draft});
+
+// Shell: browser preview -> installed app -> floating
+const WIN={frame:false,transparent:true,alwaysOnTop:true,dragHeight:0,hasShadow:false,resizable:true,maximizable:false,fullscreenable:false,width:300,height:400,minWidth:120,minHeight:110};
+desktop=await claude_('desktop');
+const go=$('go'),note=$('note');
+if(!desktop?.window){
+  const st=await desktop?.install?.state().catch(()=>null);
+  if(st==='available'||st==='installed'){
+    go.hidden=false;const has=st==='installed'&&desktop.install.open;if(has)go.textContent='Open Mort';
+    go.onclick=async()=>{const r=await desktop.install[has?'open':'request']().catch(()=>'failed');
+      note.textContent={installed:'Installed. Open Mort from your Start menu.',failed:'That didn’t work. Try “Install as app” in this page’s menu.'}[r]||''};
+  }else note.textContent='To put him on your desktop, open this page in the Claude desktop app and choose “Install as app”.';
+}else{
+  const c=document.createElement('canvas');c.width=c.height=256;face(c);
+  desktop.app.dock.setIcon(c.toDataURL('image/png')).catch(console.error);
+  const cur=await desktop.window.getOptions().catch(()=>null);
+  const allowed=await desktop.permissions.state('overlay').catch(()=>'prompt');
+  if(cur?.applied?.transparent&&allowed==='granted'){
+    floating=true;root.classList.add('float');tray();
+    await desktop.window.place({anchor:'bottom_right',margin:12,width:300,height:400}).catch(console.error);
+    open=true;root.classList.add('open');speak('smug','Oh good. You.');
+  }else{
+    go.hidden=false;go.textContent='Let him out';
+    go.onclick=async()=>{
+      go.disabled=true;note.textContent='Say yes to the pop-ups so he can float and think.';
+      try{
+        const p=await desktop.permissions.request();
+        if(p.overlay!=='granted'){note.textContent='He needs the floating window permission. Allow it, then press the button again.';await desktop.permissions.manage().catch(()=>{});return}
+        await send('I just let you out onto my desktop. Say hello.');
+        const r=await desktop.window.setOptions(WIN);
+        note.textContent=r.applied==='next_open'?'Almost there: close Mort and open him again.':'';
+      }catch(e){note.textContent='He got stuck: '+e.message}
+      finally{go.disabled=false}
+    };
+  }
+}
+</script></body></html>
