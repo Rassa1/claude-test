@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Mort</title>
-<meta name="claude:search" content="Mort is a snarky cartoon toad that lives on your screen as a small floating desktop buddy or virtual pet. Click him to poke him, type to him and he answers back with sarcastic replies written by Claude, and he mutters now and then on his own. Yellow page with a grumpy green toad and a speech bubble.">
+<title>Clawd</title>
+<meta name="claude:search" content="Clawd is a snarky little orange pixel creature that lives on your screen as a small floating desktop buddy or virtual pet. He reacts to what you are talking about with Claude, answers back when you type to him, and mutters now and then on his own. Sky blue page with a blocky orange mascot and a speech bubble.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;800&display=swap">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["overlay","menu-bar"]}</script>
 <style>
-:root{--ink:#1d2417;--sun:#f4c62f;--paper:#fffdf4;--skin:#6f9440;--belly:#cfd98a;--hot:#d8432b}
+:root{--ink:#1d2417;--sun:#8fcdea;--paper:#fffdf4;--hot:#d8432b}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{height:100%;background:var(--sun)}
@@ -23,21 +23,15 @@ input{flex:1;font:inherit;color:var(--ink);background:var(--paper);border:3px so
 button{font:inherit;font-weight:800;min-height:44px;padding:6px 16px;border:3px solid var(--ink);border-radius:14px;background:var(--ink);color:var(--paper);cursor:pointer}
 button:hover{background:#39452c}button:disabled{opacity:.6}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-#toad{all:unset;display:block;width:190px;cursor:grab;touch-action:none;border-radius:40%}
+#toad{all:unset;display:block;width:190px;cursor:grab;touch-action:none;border-radius:12px}
 #toad:focus-visible{outline:3px solid var(--hot)}
 #toad svg{display:block;width:100%;overflow:visible}
 #body{transform-origin:100px 150px;animation:breathe 3.4s ease-in-out infinite}
 #toad.hop svg{animation:hop .4s}
 #toad.think #body{animation-duration:.7s}
-.lid{transition:transform .2s;transform-box:fill-box;transform-origin:top;transform:scaleY(.45)}
-.pupil{transition:transform .2s}
-.blink .lid{transform:scaleY(1)!important}
-[data-mood=shocked] .lid{transform:scaleY(0)}
-[data-mood=happy] .lid{transform:scaleY(.2)}
-[data-mood=sleepy] .lid{transform:scaleY(.85)}
-[data-mood=annoyed] .lid{transform:scaleY(.6)}
-[data-mood=eyeroll] .lid{transform:scaleY(.1)}
-[data-mood=eyeroll] .pupil{transform:translateY(-8px)}
+.eyes{display:none}
+[data-mood=smug] .smug,[data-mood=eyeroll] .eyeroll,[data-mood=annoyed] .annoyed,[data-mood=shocked] .shocked,[data-mood=sleepy] .sleepy,[data-mood=happy] .happy{display:block}
+.blink .eyes{display:none!important}.blink .sleepy{display:block!important}
 @keyframes breathe{50%{transform:scale(1.025,.97)}}
 @keyframes hop{40%{transform:translateY(-12px) scale(.97,1.04)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -52,53 +46,47 @@ html.float{background:transparent;overflow:hidden}
 </style></head><body>
 <main>
 <div id="intro">
-<h1>Mort</h1>
-<p>A toad with opinions. Poke him, or tell him something you’ll regret.</p>
-<button id="go" hidden>Install Mort</button>
+<h1>Clawd</h1>
+<p>Small, orange, full of opinions. He listens to your chat with Claude and heckles.</p>
+<button id="go" hidden>Install Clawd</button>
 <p id="note" role="status"></p>
 </div>
 <div id="pet">
 <div id="talk">
 <div id="bubble" aria-live="polite">Oh good. You.</div>
-<form id="form"><input id="say" autocomplete="off" maxlength="600" placeholder="Say something" aria-label="Say something to Mort"><button id="send">Say</button></form>
+<form id="form"><input id="say" autocomplete="off" maxlength="600" placeholder="Say something" aria-label="Say something to Clawd"><button id="send">Say</button></form>
 </div>
-<button id="toad" data-mood="smug" aria-label="Poke Mort">
-<svg viewBox="0 0 200 160" stroke="#1d2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-<g id="body">
-<path fill="#5b7c33" d="M38 98C8 100 4 140 22 150h42zM162 98c30 2 34 42 16 52h-42z"/>
-<path fill="#6f9440" d="M100 40c52 0 74 34 74 66 0 30-24 44-74 44s-74-14-74-44c0-32 22-66 74-66z"/>
-<path fill="#cfd98a" stroke="none" d="M100 101c38 0 56 8 56 20 0 16-22 26-56 26s-56-10-56-26c0-12 18-20 56-20z"/>
-<g fill="#4f6d2b" stroke="none"><circle cx="42" cy="86" r="5"/><circle cx="53" cy="76" r="3"/><circle cx="159" cy="88" r="5"/><circle cx="100" cy="53" r="4"/><circle cx="111" cy="60" r="3"/></g>
-<g id="eyes">
-<circle cx="63" cy="43" r="25" fill="#fffdf4"/><circle cx="137" cy="43" r="25" fill="#fffdf4"/>
-<g class="pupil" fill="#1d2417" stroke="none"><ellipse cx="66" cy="47" rx="12" ry="8"/><ellipse cx="134" cy="47" rx="12" ry="8"/></g>
-<clipPath id="l"><circle cx="63" cy="43" r="24"/></clipPath><clipPath id="r"><circle cx="137" cy="43" r="24"/></clipPath>
-<g clip-path="url(#l)"><rect class="lid" x="36" y="16" width="54" height="54" fill="#5b7c33"/></g>
-<g clip-path="url(#r)"><rect class="lid" x="110" y="16" width="54" height="54" fill="#5b7c33"/></g>
-<circle cx="63" cy="43" r="25" fill="none"/><circle cx="137" cy="43" r="25" fill="none"/>
-</g>
-<g stroke-width="3"><path d="M93 82v1M107 82v1"/></g>
-<path id="mouth" fill="none" d="M58 104q44 6 84-6"/>
-<path fill="#6f9440" d="M48 152c-2-14 6-22 14-22s16 8 14 22M124 152c-2-14 6-22 14-22s16 8 14 22"/>
-</g></svg></button>
+<button id="toad" data-mood="smug" aria-label="Poke Clawd">
+<svg viewBox="0 0 200 160" shape-rendering="crispEdges" aria-hidden="true">
+<g id="body" fill="#d97757">
+<path d="M40 30h120v30h20v20h-20v30H40V80H20V60h20z"/>
+<path d="M50 110h10v30H50zM70 110h10v30H70zM120 110h10v30h-10zM140 110h10v30h-10z"/>
+<g fill="#1d1a18">
+<path class="eyes smug" d="M60 60h15v10H60zM125 60h15v10h-15z"/>
+<path class="eyes eyeroll" d="M62 38h10v14H62zM127 38h10v14h-10z"/>
+<path class="eyes annoyed" d="M55 48h10v6h10v6H65v-6H55zM135 48h10v6h-10v6h-10v-6h10zM63 62h10v12H63zM127 62h10v12h-10z"/>
+<path class="eyes shocked" d="M60 44h14v30H60zM126 44h14v30h-14z"/>
+<path class="eyes sleepy" d="M58 66h18v5H58zM124 66h18v5h-18z"/>
+<path class="eyes happy" d="M56 64h7v-7h9v7h7v7h-7v-7h-9v7h-7zM121 64h7v-7h9v7h7v7h-7v-7h-9v7h-7z"/>
+</g></g></svg></button>
 </div>
 </main>
 <script type="module">
 const $=i=>document.getElementById(i), root=document.documentElement, toad=$('toad'), say=$('say');
 const pick=a=>a[Math.random()*a.length|0];
-const MOUTH={smug:'M58 104q44 6 84-6',eyeroll:'M62 106h76',annoyed:'M60 110q40-14 80 0',shocked:'M88 104q12-10 24 0q0 16-12 16t-12-16',sleepy:'M70 105q30 4 60 0',happy:'M58 98q42 24 84 0'};
-const POKES=[['annoyed','Do I poke you while you’re doing nothing?'],['eyeroll','Yes, very good, you found the button.'],['smug','That’s your big move today, is it?'],['shocked','Hey! Skin contact is extra.'],['annoyed','I felt that. Emotionally, not at all.'],['sleepy','I was asleep. It was better.'],['smug','You have a whole computer and you chose this.'],['eyeroll','Say something or stop touching the toad.']];
+const MOODS=['smug','eyeroll','annoyed','shocked','sleepy','happy'];
+const POKES=[['annoyed','Do I poke you while you’re doing nothing?'],['eyeroll','Yes, very good, you found the button.'],['smug','That’s your big move today, is it?'],['shocked','Hey! Skin contact is extra.'],['annoyed','I felt that. Emotionally, not at all.'],['sleepy','I was asleep. It was better.'],['smug','You have a whole computer and you chose this.'],['eyeroll','Say something or stop touching me.']];
 const IDLE=[['smug','Still here? Bold use of a life.'],['eyeroll','I’ve watched moss make faster progress.'],['smug','How many tabs is that? No, don’t tell me.'],['sleepy','Wake me when something happens. So, never.'],['annoyed','Your posture is a cry for help.'],['happy','Drink some water. I only say it because I need an audience.'],['eyeroll','Ah, the “I’ll just check one thing” technique.'],['smug','You blinked. Most work you’ve done in a while.'],['annoyed','I live on your desktop and even I go outside more.'],['smug','That thing you’re avoiding says hi.']];
 const LATE=[['sleepy','It’s past midnight. Even I have standards.'],['annoyed','Go to bed. The internet will still be bad tomorrow.']];
-const RULES='You are Mort, a small grumpy toad who lives on the user’s computer screen as a desktop buddy. Reply to the last message in character: dry, snarky, quick, specific to what they actually said. Tease like a good friend; never cruel, no slurs, no digs at looks, identity or real insecurities. If they ask a real question, answer it correctly, with attitude. If they seem genuinely upset or in trouble, drop the snark and be kind and useful. You cannot see their screen, so never pretend to. At most 30 words, plain text, no emoji. Format: one mood word from smug, eyeroll, annoyed, shocked, sleepy, happy, then |, then the reply. Example: eyeroll|Groundbreaking. Alert the press.';
+const RULES='You are Clawd, a small snarky orange pixel creature who lives on the user’s computer screen as a desktop buddy. Reply to the last message in character: dry, snarky, quick, specific to what they actually said. Tease like a good friend; never cruel, no slurs, no digs at looks, identity or real insecurities. If they ask a real question, answer it correctly, with attitude. If they seem genuinely upset or in trouble, drop the snark and be kind and useful. You cannot see their screen, so never pretend to. Lines marked [Claude chat] are what they were discussing with Claude in the main app. At most 30 words, plain text, no emoji. Format: one mood word from smug, eyeroll, annoyed, shocked, sleepy, happy, then |, then the reply. Example: eyeroll|Groundbreaking. Alert the press.';
 let desktop=null, sample=null, busy=false, quiet=false, floating=false, open=false, timer, log=[];
-try{log=JSON.parse(localStorage.mortLog||'[]');quiet=localStorage.mortQuiet==='1'}catch{}
+try{log=JSON.parse(localStorage.clawdLog||'[]');quiet=localStorage.clawdQuiet==='1'}catch{}
 const ready=claude_('sample').then(s=>sample=s);
 function claude_(n){return window.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null)}
 
 function speak(mood,text){
-  if(!MOUTH[mood])mood='smug';
-  toad.dataset.mood=mood;$('mouth').setAttribute('d',MOUTH[mood]);
+  if(!MOODS.includes(mood))mood='smug';
+  toad.dataset.mood=mood;
   $('bubble').textContent=text;$('bubble').scrollTop=0;
   toad.classList.remove('hop');void toad.offsetWidth;toad.classList.add('hop');
   setOpen(true);
@@ -124,7 +112,7 @@ async function reply(text){
     const r=(await sample(input,{cache:false,modelTier:'default'})).text.trim();
     const m=r.match(/^\W*(\w+)\s*\|\s*([\s\S]+)$/), out=m?[m[1].toLowerCase(),m[2].trim()]:['smug',r];
     log.push({role:'assistant',content:out.join('|')});
-    try{localStorage.mortLog=JSON.stringify(log)}catch{}
+    try{localStorage.clawdLog=JSON.stringify(log)}catch{}
     return out;
   }catch(e){
     log.pop();console.error(e);
@@ -138,8 +126,27 @@ async function send(text){
   $('bubble').textContent='Hmm…';toad.classList.add('think');setOpen(true);
   const r=await reply(text);
   busy=false;$('send').disabled=false;toad.classList.remove('think');speak(...r);
+  if(heard){const h=heard;heard=null;setTimeout(()=>hear(h),9000)}
 }
 $('form').onsubmit=e=>{e.preventDefault();const t=say.value.trim();if(!t||busy)return;say.value='';send(t)};
+
+// Any Claude chat can add a document {mood, quip, topic} to the chat collection.
+// He says the newest one, remembers it for follow-ups, and deletes them all.
+let heard=null;const seen=new Set();
+function hear(d){
+  if(typeof d?.quip!=='string')return;
+  if(busy){heard=d;return}
+  const quip=d.quip.slice(0,400);
+  log.push({role:'user',content:'[Claude chat] '+String(d.topic||'').slice(0,300)},{role:'assistant',content:d.mood+'|'+quip});
+  while(log.length>20)log.shift();
+  try{localStorage.clawdLog=JSON.stringify(log)}catch{}
+  if(!quiet)speak(d.mood,quip);
+}
+claude_('db').then(db=>db?.collection('chat').onSnapshot(s=>{
+  const fresh=s.docs.filter(d=>!seen.has(d.id));if(!fresh.length)return;
+  hear(fresh.at(-1).data());
+  for(const d of fresh){seen.add(d.id);db.doc('chat/'+d.id).delete().catch(console.error)}
+},console.error));
 
 // click = poke, drag = move the window
 let drag=null,moved=false;
@@ -165,19 +172,17 @@ toad.onclick=async()=>{
 document.onkeydown=e=>{if(e.key==='Escape'){say.value='';say.blur();setOpen(false)}};
 
 function menu(){return [
-  {label:'Talk to Mort',click:()=>{desktop.window.show().catch(()=>{});speak('smug','You rang.');setTimeout(()=>say.focus(),150)}},
-  {label:'Shush (only talks when poked)',type:'checkbox',checked:quiet,click:()=>{quiet=!quiet;try{localStorage.mortQuiet=quiet?'1':'0'}catch{}tray();speak(quiet?'annoyed':'happy',quiet?'Fine. Suffer in silence.':'I knew you’d miss me.')}},
-  {label:'Forget our chats',click:()=>{log=[];try{localStorage.removeItem('mortLog')}catch{}speak('smug','Who are you again?')}}]}
+  {label:'Talk to Clawd',click:()=>{desktop.window.show().catch(()=>{});speak('smug','You rang.');setTimeout(()=>say.focus(),150)}},
+  {label:'Shush (only talks when poked)',type:'checkbox',checked:quiet,click:()=>{quiet=!quiet;try{localStorage.clawdQuiet=quiet?'1':'0'}catch{}tray();speak(quiet?'annoyed':'happy',quiet?'Fine. Suffer in silence.':'I knew you’d miss me.')}},
+  {label:'Forget our chats',click:()=>{log=[];try{localStorage.removeItem('clawdLog')}catch{}speak('smug','Who are you again?')}}]}
 function tray(){
   const c=document.createElement('canvas');c.width=c.height=64;face(c);
-  return desktop.tray.set({icon:c.toDataURL('image/png'),iconIsTemplate:false,toolTip:'Mort',menu:menu()}).catch(console.error);
+  return desktop.tray.set({icon:c.toDataURL('image/png'),iconIsTemplate:false,toolTip:'Clawd',menu:menu()}).catch(console.error);
 }
 function face(c){
-  const g=c.getContext('2d'),s=c.width/64;g.scale(s,s);g.lineWidth=3;g.strokeStyle='#1d2417';
-  const o=(x,y,a,b,f,l=1)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fillStyle=f;g.fill();l&&g.stroke()};
-  o(32,40,28,20,'#6f9440');
-  for(const x of[18,46]){o(x,20,12,12,'#fffdf4');g.beginPath();g.arc(x,20,10.5,Math.PI,0);g.fillStyle='#5b7c33';g.fill();o(x,23,5,3.5,'#1d2417',0)}
-  g.beginPath();g.moveTo(16,44);g.quadraticCurveTo(34,48,48,41);g.stroke();
+  const g=c.getContext('2d'),s=c.width/64;g.scale(s,s);g.fillStyle='#d97757';
+  for(const b of[[12,10,40,32],[4,22,56,8],[16,42,4,12],[24,42,4,12],[36,42,4,12],[44,42,4,12]])g.fillRect(...b);
+  g.fillStyle='#1d1a18';g.fillRect(20,18,5,10);g.fillRect(39,18,5,10);
 }
 document.oncontextmenu=e=>{if(!floating||e.target===say)return;e.preventDefault();desktop.Menu.popup(menu()).catch(console.error)};
 
@@ -198,9 +203,9 @@ const go=$('go'),note=$('note');
 if(!desktop?.window){
   const st=await desktop?.install?.state().catch(()=>null);
   if(st==='available'||st==='installed'){
-    go.hidden=false;const has=st==='installed'&&desktop.install.open;if(has)go.textContent='Open Mort';
+    go.hidden=false;const has=st==='installed'&&desktop.install.open;if(has)go.textContent='Open Clawd';
     go.onclick=async()=>{const r=await desktop.install[has?'open':'request']().catch(()=>'failed');
-      note.textContent={installed:'Installed. Open Mort from your Start menu.',failed:'That didn’t work. Try “Install as app” in this page’s menu.'}[r]||''};
+      note.textContent={installed:'Installed. Open Clawd from your Start menu.',failed:'That didn’t work. Try “Install as app” in this page’s menu.'}[r]||''};
   }else note.textContent='To put him on your desktop, open this page in the Claude desktop app and choose “Install as app”.';
 }else{
   const c=document.createElement('canvas');c.width=c.height=256;face(c);
@@ -220,7 +225,7 @@ if(!desktop?.window){
         if(p.overlay!=='granted'){note.textContent='He needs the floating window permission. Allow it, then press the button again.';await desktop.permissions.manage().catch(()=>{});return}
         await send('I just let you out onto my desktop. Say hello.');
         const r=await desktop.window.setOptions(WIN);
-        note.textContent=r.applied==='next_open'?'Almost there: close Mort and open him again.':'';
+        note.textContent=r.applied==='next_open'?'Almost there: close Clawd and open him again.':'';
       }catch(e){note.textContent='He got stuck: '+e.message}
       finally{go.disabled=false}
     };
