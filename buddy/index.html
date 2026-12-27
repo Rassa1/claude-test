@@ -236,6 +236,8 @@ if(!desktop?.window){
     await desktop.window.place({anchor:'bottom_right',margin:12,width:300,height:400}).catch(console.error);
     open=true;root.classList.add('open');speak('smug','Oh good. You.');
   }else{
+    // the last floating size can be too small to show buttons or Claude's update notice
+    desktop.window.place({anchor:'center',width:480,height:640}).catch(console.error);
     go.hidden=false;go.textContent='Let him out';
     go.onclick=async()=>{
       go.disabled=true;note.textContent='Say yes to the pop-ups so he can float and think.';
