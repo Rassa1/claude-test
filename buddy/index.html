@@ -55,6 +55,7 @@ html.float{background:transparent;overflow:hidden}
 <div id="talk">
 <div id="bubble" aria-live="polite">Oh good. You.</div>
 <form id="form"><input id="say" autocomplete="off" maxlength="600" placeholder="Say something" aria-label="Say something to Clawd"><button id="send">Say</button></form>
+<button id="wake" hidden>He’s shushed. Let him talk</button>
 </div>
 <button id="toad" data-mood="smug" aria-label="Poke Clawd">
 <svg viewBox="0 0 200 160" shape-rendering="crispEdges" aria-hidden="true">
@@ -93,12 +94,12 @@ function speak(mood,text){
 }
 async function setOpen(on){
   clearTimeout(timer);
-  if(on)timer=setTimeout(()=>{busy||say.value||$('pet').matches(':hover')||(document.hasFocus()&&document.activeElement===say)?setOpen(true):setOpen(false)},12000);
+  if(on)timer=setTimeout(()=>{busy||$('pet').matches(':hover')||(document.hasFocus()&&document.activeElement===say)?setOpen(true):setOpen(false)},12000);
   if(!floating||on===open)return;
   open=on;
   const size=on?{width:300,height:400}:{width:150,height:130};
   if(!on)root.classList.remove('open');
-  await desktop.window.place({pin:'bottom_right',...size}).catch(console.error);
+  await Promise.race([desktop.window.place({pin:'bottom_right',...size}).catch(console.error),new Promise(r=>setTimeout(r,1000))]);
   if(open)root.classList.add('open');
 }
 async function reply(text){
@@ -106,10 +107,11 @@ async function reply(text){
   if(!sample)return ['annoyed','My brain’s not connected here. Open me from the Claude app and try again.'];
   log.push({role:'user',content:text});
   while(log.length>20||log[0]?.role==='assistant')log.shift();
+  const stop=new AbortController();
   try{
     const input=log.map(m=>({...m}));
     input[0].content=RULES+'\n\nLocal time: '+new Date().toLocaleString()+'\n\nThe chat starts here:\n'+input[0].content;
-    const r=(await sample(input,{cache:false,modelTier:'default'})).text.trim();
+    const r=(await Promise.race([sample(input,{cache:false,modelTier:'default',signal:stop.signal}),new Promise((_,no)=>setTimeout(()=>{no(new Error('no answer in 60 s'));stop.abort()},60000))])).text.trim();
     const m=r.match(/^\W*(\w+)\s*\|\s*([\s\S]+)$/), out=m?[m[1].toLowerCase(),m[2].trim()]:['smug',r];
     log.push({role:'assistant',content:out.join('|')});
     try{localStorage.clawdLog=JSON.stringify(log)}catch{}
@@ -142,11 +144,22 @@ function hear(d){
   try{localStorage.clawdLog=JSON.stringify(log)}catch{}
   if(!quiet)speak(d.mood,quip);
 }
-claude_('db').then(db=>db?.collection('chat').onSnapshot(s=>{
-  const fresh=s.docs.filter(d=>!seen.has(d.id));if(!fresh.length)return;
+// Hidden copies wait, and deletes lag a little, so one open copy can't eat another's remark.
+let waiting=[];
+function listen(db){
+  if(document.hidden)return;
+  const fresh=waiting.filter(d=>!seen.has(d.id));if(!fresh.length)return;
   hear(fresh.at(-1).data());
-  for(const d of fresh){seen.add(d.id);db.doc('chat/'+d.id).delete().catch(console.error)}
-},console.error));
+  for(const d of fresh){
+    seen.add(d.id);
+    setTimeout(()=>db.doc('chat/'+d.id).delete().then(()=>setTimeout(()=>seen.delete(d.id),1000),console.error),3000);
+  }
+}
+claude_('db').then(db=>{
+  if(!db)return;
+  db.collection('chat').onSnapshot(s=>{waiting=s.docs;listen(db)},console.error);
+  document.addEventListener('visibilitychange',()=>listen(db));
+});
 
 // click = poke, drag = move the window
 let drag=null,moved=false;
@@ -171,9 +184,15 @@ toad.onclick=async()=>{
 };
 document.onkeydown=e=>{if(e.key==='Escape'){say.value='';say.blur();setOpen(false)}};
 
+function shush(on){
+  quiet=on;try{localStorage.clawdQuiet=on?'1':'0'}catch{}
+  $('wake').hidden=!on;if(floating)tray();
+  speak(on?'annoyed':'happy',on?'Fine. Suffer in silence.':'I knew you’d miss me.');
+}
+$('wake').hidden=!quiet;$('wake').onclick=()=>shush(false);
 function menu(){return [
   {label:'Talk to Clawd',click:()=>{desktop.window.show().catch(()=>{});speak('smug','You rang.');setTimeout(()=>say.focus(),150)}},
-  {label:'Shush (only talks when poked)',type:'checkbox',checked:quiet,click:()=>{quiet=!quiet;try{localStorage.clawdQuiet=quiet?'1':'0'}catch{}tray();speak(quiet?'annoyed':'happy',quiet?'Fine. Suffer in silence.':'I knew you’d miss me.')}},
+  {label:'Shush (only talks when poked)',type:'checkbox',checked:quiet,click:()=>shush(!quiet)},
   {label:'Forget our chats',click:()=>{log=[];try{localStorage.removeItem('clawdLog')}catch{}speak('smug','Who are you again?')}}]}
 function tray(){
   const c=document.createElement('canvas');c.width=c.height=64;face(c);
@@ -189,7 +208,7 @@ document.oncontextmenu=e=>{if(!floating||e.target===say)return;e.preventDefault(
 setInterval(()=>{if(Math.random()<.3&&Math.random()<.9){toad.classList.add('blink');setTimeout(()=>toad.classList.remove('blink'),140)}},1500);
 function mutter(){setTimeout(()=>{
   const h=new Date().getHours();
-  if(!quiet&&!busy&&!say.value&&!drag&&floating)speak(...pick(h<5?LATE:IDLE));
+  if(!quiet&&!busy&&!drag&&!document.hidden&&document.activeElement!==say)speak(...pick(h<5?LATE:IDLE));
   mutter()},(6+Math.random()*9)*60000)}
 mutter();
 
